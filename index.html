@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nguyễn Anh Kiệt — Nocturne Bio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Thiết lập phông chữ hệ thống trang nhã và nền tối ma mị */
+        :root {
+            --bg-void: #070507;
+            --bg-card: rgba(16, 11, 15, 0.88);
+            --crimson: #ff3b4e;
+            --crimson-deep: #9b1826;
+            --text-main: #f5e6ea;
+            --text-muted: #b89aa3;
+            --border-gothic: rgba(255, 59, 78, 0.24);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+            background-color: var(--bg-void);
+            color: var(--text-main);
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .gothic-title {
+            font-family: Georgia, "Times New Roman", Times, serif;
+            letter-spacing: 0.04em;
+        }
+
+        /* Viền tối bao quanh khung nhìn */
+        .vignette-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 5;
+            background: radial-gradient(circle at 50% 42%, transparent 38%, rgba(3, 2, 4, 0.88) 100%);
+        }
+
+        /* Lớp nhiễu phim cũ nhẹ */
+        .film-grain {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 6;
+            opacity: 0.045;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.55) 0.6px, transparent 0.6px);
+            background-size: 3px 3px;
+        }
+
+        /* Ánh sáng nến dịu theo con trỏ hoặc điểm chạm */
+        .candle-glow {
+            position: fixed;
+            width: 340px;
+            height: 340px;
+            border-radius: 9999px;
+            pointer-events: none;
+            z-index: 7;
+            transform: translate(-50%, -50%);
+            background: radial-gradient(circle, rgba(255, 59, 78, 0.14) 0%, rgba(155, 24, 38, 0.05) 45%, transparent 72%);
+            transition: width 0.25s ease, height 0.25s ease;
+        }
+
+        /* Thẻ hồ sơ chính */
+        .bio-card {
+            position: relative;
+            background: var(--bg-card);
+            border: 1px solid var(--border-gothic);
+            box-shadow:
+                0 24px 60px rgba(0, 0, 0, 0.85),
+                0 0 36px rgba(155, 24, 38, 0.16),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            transition: transform 0.25s ease, box-shadow 0.3s ease;
+        }
+
+        .bio-card.effect-flash {
+            box-shadow:
+                0 24px 64px rgba(0, 0, 0, 0.9),
+                0 0 46px rgba(255, 59, 78, 0.34),
+                inset 0 1px 0 rgba(255, 180, 190, 0.14);
+        }
+
+        /* Vòng ma thuật xoay ngược chiều quanh ảnh đại diện */
+        @keyframes spin-cw {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes spin-ccw {
+            from { transform: rotate(360deg); }
+            to { transform: rotate(0deg); }
+        }
+
+        .arcane-ring-outer {
+            position: absolute;
+            inset: -11px;
+            border-radius: 9999px;
+            border: 1px dashed rgba(255, 59, 78, 0.52);
+            pointer-events: none;
+            animation: spin-cw 16s linear infinite;
+        }
+
+        .arcane-ring-inner {
+            position: absolute;
+            inset: -5px;
+            border-radius: 9999px;
+            border: 1px solid rgba(215, 36, 54, 0.36);
+            pointer-events: none;
+            animation: spin-ccw 11s linear infinite;
+        }
+
+        .avatar-btn.avatar-pulse {
+            transform: scale(1.05);
+        }
+
+        .avatar-btn.avatar-pulse .arcane-ring-outer {
+            border-color: rgba(255, 92, 108, 0.95);
+            animation-duration: 3.5s;
+        }
+
+        .avatar-btn.avatar-pulse .arcane-ring-inner {
+            border-color: rgba(255, 59, 78, 0.85);
+            animation-duration: 2.5s;
+        }
+
+        /* Nút mạng xã hội gọn gàng */
+        .social-icon-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 9999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(26, 15, 21, 0.86);
+            border: 1px solid rgba(255, 59, 78, 0.32);
+            color: var(--text-main);
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.25s ease, color 0.2s ease;
+        }
+
+        .social-icon-btn:hover,
+        .social-icon-btn:focus-visible {
+            transform: translateY(-2px);
+            border-color: rgba(255, 59, 78, 0.8);
+            color: #ff6b7a;
+            box-shadow: 0 0 18px rgba(255, 59, 78, 0.35);
+            outline: none;
+        }
+
+        /* Từng dòng dịch vụ */
+        .service-item {
+            background: rgba(24, 14, 19, 0.68);
+            border: 1px solid rgba(255, 59, 78, 0.14);
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .service-item:hover {
+            border-color: rgba(255, 59, 78, 0.42);
+            background: rgba(34, 18, 27, 0.82);
+        }
+    </style>
+</head>
+<body class="relative min-h-screen flex items-center justify-center px-4 py-8 sm:px-6 sm:py-12">
+    <!-- Canvas sương mù đỏ thẫm và xám tro toàn màn hình -->
+    <canvas id="mist-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+    <!-- Viền tối, nhiễu phim cũ và ánh sáng nến theo chuột/chạm -->
+    <div class="vignette-layer"></div>
+    <div class="film-grain"></div>
+    <div id="candle-glow" class="candle-glow"></div>
+
+    <!-- Khung thẻ hồ sơ chính -->
+    <main id="bio-card" class="bio-card relative z-20 w-full max-w-md rounded-3xl overflow-hidden">
+        <!-- Canvas hiệu ứng Profile Effect phủ trên thẻ -->
+        <canvas id="profile-fx-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-30"></canvas>
+
+        <!-- Ảnh bìa GIF cùng lớp phủ gradient tối -->
+        <div class="relative h-36 sm:h-40 w-full overflow-hidden bg-[#12090d]">
+            <img
+                src="https://media4.giphy.com/media/xWqjvHH1aos3P8hvAT/giphy.gif?cid=9b38fe91nrtkwicbekkyjwshdrb2i0cyi8fbu5ldgpyh8ay1&ep=v1_gifs_username&rid=giphy.gif&ct=g"
+                alt="Ảnh bìa Nguyễn Anh Kiệt"
+                class="w-full h-full object-cover object-center opacity-85"
+                onerror="this.onerror=null;this.src='https://placehold.co/800x320/14090e/f5e6ea?text=Nocturne+Cover';"
+            >
+            <div class="absolute inset-0 bg-gradient-to-b from-[#070507]/30 via-[#0d070a]/55 to-[#100b0f]"></div>
+        </div>
+
+        <!-- Nội dung hồ sơ -->
+        <div class="relative z-20 px-5 sm:px-7 pb-7 -mt-14 flex flex-col items-center text-center">
+            <!-- Cụm Avatar GIF có hai vòng xoay ngược chiều và tàn lửa bay quanh -->
+            <div class="relative flex items-center justify-center mb-3">
+                <canvas id="avatar-fx-canvas" class="pointer-events-none z-10"></canvas>
+                <button
+                    id="avatar-btn"
+                    type="button"
+                    aria-label="Ảnh đại diện Nguyễn Anh Kiệt — Chạm để chuyển và phát hiệu ứng"
+                    class="avatar-btn relative z-20 w-24 h-24 sm:w-28 sm:h-28 rounded-full p-0.5 bg-gradient-to-tr from-[#6e0e19] via-[#ff3b4e] to-[#3a1226] shadow-[0_0_26px_rgba(255,59,78,0.35)] cursor-pointer transition-transform duration-300"
+                >
+                    <span class="arcane-ring-outer"></span>
+                    <span class="arcane-ring-inner"></span>
+                    <img
+                        src="https://media4.giphy.com/media/z4OtZNe9Z3JOJ0V0sS/giphy.gif?cid=9b38fe9131t1me8mzoarpkni047vyhfttel1ijusprxfc6ra&ep=v1_gifs_username&rid=giphy.gif&ct=g"
+                        alt="Ảnh đại diện Nguyễn Anh Kiệt"
+                        class="w-full h-full rounded-full object-cover object-center bg-[#0d070a]"
+                        onerror="this.onerror=null;this.src='https://placehold.co/240x240/160b10/f5e6ea?text=NAK';"
+                    >
+                </button>
+            </div>
+
+            <!-- Tên hiển thị -->
+            <h1 class="gothic-title text-2xl sm:text-3xl font-semibold text-[#f7e9ed] tracking-wide drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
+                Nguyễn Anh Kiệt
+            </h1>
+
+            <!-- Hai nút biểu tượng Facebook và TikTok mở tab mới -->
+            <div class="mt-4 flex items-center justify-center gap-4">
+                <a
+                    href="https://www.facebook.com/share/1LmkQDCFy2/?mibextid=wwXIfr"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Facebook Nguyễn Anh Kiệt"
+                    title="Facebook"
+                    class="social-icon-btn"
+                >
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M13.5 22v-8.2h2.75l.41-3.2H13.5V8.56c0-.93.26-1.56 1.59-1.56h1.7V4.14c-.29-.04-1.3-.13-2.48-.13-2.45 0-4.13 1.5-4.13 4.24v2.35H7.4v3.2h2.76V22h3.34z"/>
+                    </svg>
+                </a>
+
+                <a
+                    href="https://www.tiktok.com/@ngakietlatao"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="TikTok Nguyễn Anh Kiệt"
+                    title="TikTok"
+                    class="social-icon-btn"
+                >
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1.04-.1z"/>
+                    </svg>
+                </a>
+            </div>
+
+            <!-- Khung Dịch Vụ Cung Cấp -->
+            <section aria-label="Dịch Vụ Cung Cấp" class="mt-6 w-full text-left rounded-2xl bg-[#120b0f]/80 border border-[#ff3b4e]/20 p-4 sm:p-5">
+                <div class="flex items-center gap-3 mb-3.5">
+                    <span class="h-px flex-1 bg-gradient-to-r from-transparent via-[#ff3b4e]/45 to-[#ff3b4e]/20"></span>
+                    <h2 class="gothic-title text-xs sm:text-sm uppercase tracking-[0.18em] text-[#f3cfd7] font-semibold shrink-0">
+                        Dịch Vụ Cung Cấp
+                    </h2>
+                    <span class="h-px flex-1 bg-gradient-to-l from-transparent via-[#ff3b4e]/45 to-[#ff3b4e]/20"></span>
+                </div>
+
+                <ul class="space-y-2.5 text-sm text-[#ebd6dc]">
+                    <li class="service-item rounded-xl px-3.5 py-2.5 flex items-center gap-3">
+                        <span class="w-2 h-2 rotate-45 bg-[#ff3b4e] shadow-[0_0_8px_rgba(255,59,78,0.75)] shrink-0"></span>
+                        <span>Hỗ Trợ Dịch Vụ Mạng Xã Hội</span>
+                    </li>
+                    <li class="service-item rounded-xl px-3.5 py-2.5 flex items-center gap-3">
+                        <span class="w-2 h-2 rotate-45 bg-[#ff3b4e] shadow-[0_0_8px_rgba(255,59,78,0.75)] shrink-0"></span>
+                        <span>Dame-Unl Tiktok,Facebook</span>
+                    </li>
+                    <li class="service-item rounded-xl px-3.5 py-2.5 flex items-center gap-3">
+                        <span class="w-2 h-2 rotate-45 bg-[#ff3b4e] shadow-[0_0_8px_rgba(255,59,78,0.75)] shrink-0"></span>
+                        <span>Tăng Tương Tác Mọi Nền Tảng</span>
+                    </li>
+                    <li class="service-item rounded-xl px-3.5 py-2.5 flex items-center gap-3">
+                        <span class="w-2 h-2 rotate-45 bg-[#ff3b4e] shadow-[0_0_8px_rgba(255,59,78,0.75)] shrink-0"></span>
+                        <span>Nâng Locketgold</span>
+                    </li>
+                    <li class="service-item rounded-xl px-3.5 py-2.5 flex items-center gap-3">
+                        <span class="w-2 h-2 rotate-45 bg-[#ff3b4e] shadow-[0_0_8px_rgba(255,59,78,0.75)] shrink-0"></span>
+                        <span>Bên Mình Còn Bán Một Số App Pro Như Capcut,wink,metu,...</span>
+                    </li>
+                </ul>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // 1. Ánh sáng nến dịu theo con trỏ chuột hoặc điểm chạm
+            try {
+                const candleGlow = document.getElementById('candle-glow');
+                if (candleGlow) {
+                    const moveCandle = function (clientX, clientY) {
+                        candleGlow.style.left = clientX + 'px';
+                        candleGlow.style.top = clientY + 'px';
+                    };
+
+                    moveCandle(window.innerWidth * 0.5, window.innerHeight * 0.35);
+
+                    window.addEventListener('mousemove', function (e) {
+                        moveCandle(e.clientX, e.clientY);
+                    }, { passive: true });
+
+                    window.addEventListener('touchmove', function (e) {
+                        if (e.touches && e.touches.length > 0) {
+                            moveCandle(e.touches[0].clientX, e.touches[0].clientY);
+                        }
+                    }, { passive: true });
+
+                    window.addEventListener('touchstart', function (e) {
+                        if (e.touches && e.touches.length > 0) {
+                            moveCandle(e.touches[0].clientX, e.touches[0].clientY);
+                        }
+                    }, { passive: true });
+                }
+            } catch (candleErr) {
+                console.warn('Candle glow error:', candleErr);
+            }
+
+            // 2. Sương mù đỏ thẫm và xám tro toàn màn hình
+            try {
+                const mistCanvas = document.getElementById('mist-canvas');
+                if (mistCanvas) {
+                    const mCtx = mistCanvas.getContext('2d');
+                    let mw = window.innerWidth;
+                    let mh = window.innerHeight;
+                    let mistClouds = [];
+
+                    const createMistClouds = function () {
+                        mistClouds = [];
+                        const count = 14;
+                        for (let i = 0; i < count; i++) {
+                            const isCrimson = i % 2 === 0;
+                            mistClouds.push({
+                                x: Math.random() * mw,
+                                y: Math.random() * mh,
+                                r: Math.max(160, Math.min(mw, mh) * (0.28 + Math.random() * 0.24)),
+                                vx: (-0.28 + Math.random() * 0.56),
+                                vy: (-0.18 + Math.random() * 0.36),
+                                alpha: isCrimson ? (0.07 + Math.random() * 0.06) : (0.06 + Math.random() * 0.05),
+                                isCrimson: isCrimson
+                            });
+                        }
+                    };
+
+                    const resizeMist = function () {
+                        mw = window.innerWidth;
+                        mh = window.innerHeight;
+                        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                        mistCanvas.width = Math.max(1, Math.round(mw * dpr));
+                        mistCanvas.height = Math.max(1, Math.round(mh * dpr));
+                        mCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                        createMistClouds();
+                    };
+
+                    window.addEventListener('resize', resizeMist);
+                    resizeMist();
+
+                    const renderMist = function () {
+                        try {
+                            mCtx.clearRect(0, 0, mw, mh);
+                            for (let i = 0; i < mistClouds.length; i++) {
+                                const c = mistClouds[i];
+                                c.x += c.vx;
+                                c.y += c.vy;
+
+                                if (c.x < -c.r) c.x = mw + c.r;
+                                if (c.x > mw + c.r) c.x = -c.r;
+                                if (c.y < -c.r) c.y = mh + c.r;
+                                if (c.y > mh + c.r) c.y = -c.r;
+
+                                const grad = mCtx.createRadialGradient(c.x, c.y, c.r * 0.08, c.x, c.y, c.r);
+                                if (c.isCrimson) {
+                                    grad.addColorStop(0, 'rgba(138, 18, 32, ' + c.alpha + ')');
+                                    grad.addColorStop(0.55, 'rgba(72, 10, 20, ' + (c.alpha * 0.45) + ')');
+                                    grad.addColorStop(1, 'rgba(7, 5, 7, 0)');
+                                } else {
+                                    grad.addColorStop(0, 'rgba(92, 86, 94, ' + c.alpha + ')');
+                                    grad.addColorStop(0.6, 'rgba(42, 38, 44, ' + (c.alpha * 0.4) + ')');
+                                    grad.addColorStop(1, 'rgba(7, 5, 7, 0)');
+                                }
+
+                                mCtx.fillStyle = grad;
+                                mCtx.beginPath();
+                                mCtx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+                                mCtx.fill();
+                            }
+                        } catch (mistFrameErr) {
+                            console.warn('Mist frame error:', mistFrameErr);
+                        }
+                        requestAnimationFrame(renderMist);
+                    };
+
+                    renderMist();
+                }
+            } catch (mistErr) {
+                console.warn('Mist init error:', mistErr);
+            }
+
+            // 3. Tự động luân phiên 4 hiệu ứng mỗi 2.6 giây trên khung thẻ + Tàn lửa quay quanh Avatar
+            try {
+                const fxCanvas = document.getElementById('profile-fx-canvas');
+                const avatarFxCanvas = document.getElementById('avatar-fx-canvas');
+                const bioCard = document.getElementById('bio-card');
+                const avatarBtn = document.getElementById('avatar-btn');
+
+                if (!fxCanvas) return;
+                const ctx = fxCanvas.getContext('2d');
+
+                const EFFECT_KEYS = ['void', 'smoke', 'meteor', 'vines'];
+                const CYCLE_MS = 2600;
+                const BURST_MAX = 85;
+
+                let cw = 360;
+                let ch = 540;
+                let currentIdx = 0;
+                let activeKey = EFFECT_KEYS[0];
+                let burstTicks = 0;
+                let particles = [];
+                let meteors = [];
+                let vines = [];
+
+                const resizeFx = function () {
+                    try {
+                        const rect = fxCanvas.getBoundingClientRect();
+                        if (!rect.width || !rect.height) return;
+                        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                        cw = rect.width;
+                        ch = rect.height;
+                        fxCanvas.width = Math.max(1, Math.round(cw * dpr));
+                        fxCanvas.height = Math.max(1, Math.round(ch * dpr));
+                        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                    } catch (e) {
+                        console.warn('FX resize error:', e);
+                    }
+                };
+
+                window.addEventListener('resize', resizeFx);
+                resizeFx();
+
+                const triggerCardFlash = function () {
+                    if (!bioCard) return;
+                    bioCard.classList.add('effect-flash');
+                    setTimeout(function () {
+                        bioCard.classList.remove('effect-flash');
+                    }, 340);
+                };
+
+                const createMeteor = function (delayFrames) {
+                    return {
+                        x: cw * (0.35 + Math.random() * 0.75),
+                        y: -15 - Math.random() * 80,
+                        vx: -7.8 - Math.random() * 4.5,
+                        vy: 8.5 + Math.random() * 4.8,
+                        len: 58 + Math.random() * 52,
+                        width: 1.8 + Math.random() * 1.4,
+                        delay: delayFrames || 0,
+                        color: Math.random() > 0.38 ? '#ff3b4e' : '#c084fc'
+                    };
+                };
+
+                const activateEffectByIndex = function (idx) {
+                    currentIdx = ((idx % EFFECT_KEYS.length) + EFFECT_KEYS.length) % EFFECT_KEYS.length;
+                    activeKey = EFFECT_KEYS[currentIdx];
+                    burstTicks = BURST_MAX;
+                    particles = [];
+                    meteors = [];
+                    vines = [];
+                    triggerCardFlash();
+
+                    if (activeKey === 'void') {
+                        for (let i = 0; i < 54; i++) {
+                            particles.push({
+                                angle: Math.random() * Math.PI * 2,
+                                dist: 14 + Math.random() * (Math.max(cw, ch) * 0.42),
+                                speed: 0.045 + Math.random() * 0.05,
+                                size: 1.5 + Math.random() * 2.5,
+                                color: Math.random() > 0.35 ? '#ff3b4e' : '#a855f7',
+                                alpha: 0.7 + Math.random() * 0.3
+                            });
+                        }
+                    } else if (activeKey === 'smoke') {
+                        for (let i = 0; i < 32; i++) {
+                            particles.push({
+                                x: 20 + Math.random() * Math.max(20, cw - 40),
+                                y: ch - 12 + Math.random() * 30,
+                                vx: (Math.random() - 0.5) * 1.7,
+                                vy: -3.1 - Math.random() * 3.8,
+                                radius: 24 + Math.random() * 32,
+                                alpha: 0.48 + Math.random() * 0.24,
+                                isEmber: false
+                            });
+                        }
+                        for (let i = 0; i < 24; i++) {
+                            particles.push({
+                                x: 24 + Math.random() * Math.max(20, cw - 48),
+                                y: ch - Math.random() * 65,
+                                vx: (Math.random() - 0.5) * 2.2,
+                                vy: -2.6 - Math.random() * 3.5,
+                                size: 1.5 + Math.random() * 2.1,
+                                alpha: 0.9,
+                                isEmber: true
+                            });
+                        }
+                    } else if (activeKey === 'meteor') {
+                        for (let i = 0; i < 12; i++) {
+                            meteors.push(createMeteor(i * 4));
+                        }
+                        for (let i = 0; i < 28; i++) {
+                            particles.push({
+                                x: Math.random() * cw,
+                                y: Math.random() * ch,
+                                size: 1 + Math.random() * 2,
+                                phase: Math.random() * Math.PI * 2,
+                                speed: 0.09 + Math.random() * 0.08
+                            });
+                        }
+                    } else if (activeKey === 'vines') {
+                        vines = [
+                            { sx: 16, sy: 16, dx: 1, dy: 0, len: Math.max(60, cw - 32), p: 0 },
+                            { sx: 16, sy: 16, dx: 0, dy: 1, len: Math.max(60, ch - 32), p: 0 },
+                            { sx: cw - 16, sy: ch - 16, dx: -1, dy: 0, len: Math.max(60, cw - 32), p: 0 },
+                            { sx: cw - 16, sy: ch - 16, dx: 0, dy: -1, len: Math.max(60, ch - 32), p: 0 }
+                        ];
+                        for (let i = 0; i < 24; i++) {
+                            particles.push({
+                                x: 20 + Math.random() * Math.max(20, cw - 40),
+                                y: Math.random() * ch,
+                                vx: -0.7 + Math.random() * 1.4,
+                                vy: 1.6 + Math.random() * 2.1,
+                                rot: Math.random() * Math.PI * 2,
+                                vRot: (Math.random() - 0.5) * 0.12,
+                                size: 3.5 + Math.random() * 3.0
+                            });
+                        }
+                    }
+                };
+
+                const drawSkullShadow = function (cx, cy, scale, alpha) {
+                    if (alpha <= 0.01) return;
+                    ctx.save();
+                    ctx.translate(cx, cy);
+                    ctx.scale(scale, scale);
+                    ctx.globalAlpha = alpha;
+
+                    const glow = ctx.createRadialGradient(0, -4, 4, 0, 0, 66);
+                    glow.addColorStop(0, 'rgba(209, 34, 52, 0.62)');
+                    glow.addColorStop(0.55, 'rgba(88, 28, 135, 0.34)');
+                    glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    ctx.fillStyle = glow;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 66, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = 'rgba(16, 10, 18, 0.92)';
+                    ctx.strokeStyle = 'rgba(255, 59, 78, 0.85)';
+                    ctx.lineWidth = 1.8;
+                    ctx.beginPath();
+                    ctx.arc(0, -10, 27, Math.PI * 0.85, Math.PI * 2.15);
+                    ctx.lineTo(17, 13);
+                    ctx.lineTo(12, 25);
+                    ctx.lineTo(-12, 25);
+                    ctx.lineTo(-17, 13);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#ff3b4e';
+                    ctx.beginPath();
+                    ctx.ellipse(-9.5, -4, 5.5, 4.2, -0.2, 0, Math.PI * 2);
+                    ctx.ellipse(9.5, -4, 5.5, 4.2, 0.2, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#08050a';
+                    ctx.beginPath();
+                    ctx.moveTo(0, 4);
+                    ctx.lineTo(-3.2, 10.5);
+                    ctx.lineTo(3.2, 10.5);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    ctx.strokeStyle = 'rgba(255, 59, 78, 0.72)';
+                    ctx.lineWidth = 1.3;
+                    for (let rx = -6.5; rx <= 6.5; rx += 4.3) {
+                        ctx.beginPath();
+                        ctx.moveTo(rx, 18.5);
+                        ctx.lineTo(rx, 25);
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                };
+
+                const renderFx = function () {
+                    try {
+                        ctx.clearRect(0, 0, cw, ch);
+                        if (burstTicks > 0) burstTicks--;
+
+                        const cx = cw * 0.5;
+                        const cy = ch * 0.34;
+
+                        if (activeKey === 'void') {
+                            if (burstTicks > 0) {
+                                const t = 1 - burstTicks / BURST_MAX;
+                                const fade = Math.sin(t * Math.PI);
+                                const rad = 28 + t * (Math.min(cw, ch) * 0.4);
+
+                                ctx.save();
+                                ctx.translate(cx, cy);
+                                ctx.rotate(t * Math.PI * 4.5);
+                                const vortex = ctx.createRadialGradient(0, 0, 6, 0, 0, rad);
+                                vortex.addColorStop(0, 'rgba(10, 6, 12, ' + (fade * 0.85) + ')');
+                                vortex.addColorStop(0.5, 'rgba(155, 24, 38, ' + (fade * 0.55) + ')');
+                                vortex.addColorStop(0.82, 'rgba(88, 28, 135, ' + (fade * 0.35) + ')');
+                                vortex.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                                ctx.fillStyle = vortex;
+                                ctx.beginPath();
+                                ctx.arc(0, 0, rad, 0, Math.PI * 2);
+                                ctx.fill();
+                                ctx.restore();
+
+                                drawSkullShadow(cx, cy - t * 22, 0.8 + t * 0.46, fade * 0.92);
+                            }
+
+                            for (let i = 0; i < particles.length; i++) {
+                                const p = particles[i];
+                                p.angle += burstTicks > 15 ? p.speed : p.speed * 0.7;
+                                if (burstTicks > 15) p.dist += 0.42;
+                                const px = cx + Math.cos(p.angle) * p.dist;
+                                const py = cy + Math.sin(p.angle) * (p.dist * 1.08);
+
+                                ctx.save();
+                                ctx.globalAlpha = burstTicks > 0 ? p.alpha : p.alpha * 0.6;
+                                ctx.fillStyle = p.color;
+                                ctx.beginPath();
+                                ctx.arc(px, py, p.size, 0, Math.PI * 2);
+                                ctx.fill();
+                                ctx.restore();
+                            }
+                        } else if (activeKey === 'smoke') {
+                            for (let i = 0; i < particles.length; i++) {
+                                const p = particles[i];
+                                p.x += p.vx;
+                                p.y += p.vy;
+
+                                if (!p.isEmber) {
+                                    if (p.y + p.radius < 14) {
+                                        p.y = ch - 8;
+                                        p.x = 20 + Math.random() * Math.max(20, cw - 40);
+                                    }
+                                    const a = burstTicks > 0 ? p.alpha : p.alpha * 0.45;
+                                    const g = ctx.createRadialGradient(p.x, p.y, 2, p.x, p.y, p.radius);
+                                    g.addColorStop(0, 'rgba(155, 24, 38, ' + a + ')');
+                                    g.addColorStop(0.55, 'rgba(26, 12, 20, ' + (a * 0.65) + ')');
+                                    g.addColorStop(1, 'rgba(6, 4, 6, 0)');
+                                    ctx.fillStyle = g;
+                                    ctx.beginPath();
+                                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                                    ctx.fill();
+                                } else {
+                                    if (p.y < 14) {
+                                        p.y = ch - 12;
+                                        p.x = 24 + Math.random() * Math.max(20, cw - 48);
+                                    }
+                                    ctx.save();
+                                    ctx.globalAlpha = burstTicks > 0 ? p.alpha : p.alpha * 0.6;
+                                    ctx.fillStyle = '#ff3b4e';
+                                    ctx.beginPath();
+                                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                                    ctx.fill();
+                                    ctx.restore();
+                                }
+                            }
+                        } else if (activeKey === 'meteor') {
+                            for (let i = 0; i < particles.length; i++) {
+                                const s = particles[i];
+                                s.phase += s.speed;
+                                const a = 0.25 + 0.65 * Math.abs(Math.sin(s.phase));
+                                ctx.fillStyle = 'rgba(240, 235, 248, ' + a + ')';
+                                ctx.beginPath();
+                                ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+                                ctx.fill();
+                            }
+
+                            for (let i = 0; i < meteors.length; i++) {
+                                const m = meteors[i];
+                                if (m.delay > 0) {
+                                    m.delay--;
+                                    continue;
+                                }
+                                m.x += m.vx;
+                                m.y += m.vy;
+                                const tx = m.x - m.vx * (m.len / 8.5);
+                                const ty = m.y - m.vy * (m.len / 8.5);
+
+                                const streak = ctx.createLinearGradient(m.x, m.y, tx, ty);
+                                streak.addColorStop(0, '#ffffff');
+                                streak.addColorStop(0.28, m.color);
+                                streak.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+                                ctx.save();
+                                ctx.strokeStyle = streak;
+                                ctx.lineWidth = m.width;
+                                ctx.lineCap = 'round';
+                                ctx.beginPath();
+                                ctx.moveTo(m.x, m.y);
+                                ctx.lineTo(tx, ty);
+                                ctx.stroke();
+
+                                ctx.fillStyle = '#ffffff';
+                                ctx.beginPath();
+                                ctx.arc(m.x, m.y, m.width * 1.15, 0, Math.PI * 2);
+                                ctx.fill();
+                                ctx.restore();
+
+                                if (m.x < -30 || m.y > ch + 30) {
+                                    meteors[i] = createMeteor(Math.random() * 14);
+                                }
+                            }
+                        } else if (activeKey === 'vines') {
+                            ctx.save();
+                            ctx.strokeStyle = 'rgba(185, 26, 44, 0.9)';
+                            ctx.lineWidth = 2;
+                            for (let i = 0; i < vines.length; i++) {
+                                const v = vines[i];
+                                if (v.p < 1) v.p = Math.min(1, v.p + 0.085);
+                                const cur = v.len * v.p;
+                                const steps = Math.floor(cur / 14);
+                                ctx.beginPath();
+                                ctx.moveTo(v.sx, v.sy);
+                                for (let s = 1; s <= steps; s++) {
+                                    const d = s * 14;
+                                    const w = Math.sin(s * 0.85) * 3.5;
+                                    const px = v.sx + v.dx * d + (v.dy !== 0 ? w : 0);
+                                    const py = v.sy + v.dy * d + (v.dx !== 0 ? w : 0);
+                                    ctx.lineTo(px, py);
+                                    if (s % 2 === 0) {
+                                        ctx.lineTo(px + (v.dy !== 0 ? 5 : 0), py + (v.dx !== 0 ? 5 : 0));
+                                        ctx.moveTo(px, py);
+                                    }
+                                }
+                                ctx.stroke();
+                            }
+                            ctx.restore();
+
+                            for (let i = 0; i < particles.length; i++) {
+                                const p = particles[i];
+                                p.x += p.vx + Math.sin(p.rot) * 0.25;
+                                p.y += p.vy;
+                                p.rot += p.vRot;
+                                if (p.y > ch - 12) {
+                                    p.y = 16;
+                                    p.x = 20 + Math.random() * Math.max(20, cw - 40);
+                                }
+                                ctx.save();
+                                ctx.translate(p.x, p.y);
+                                ctx.rotate(p.rot);
+                                ctx.fillStyle = 'rgba(215, 36, 54, 0.85)';
+                                ctx.beginPath();
+                                ctx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2);
+                                ctx.fill();
+                                ctx.restore();
+                            }
+                        }
+                    } catch (frameErr) {
+                        console.warn('FX frame error:', frameErr);
+                    }
+                    requestAnimationFrame(renderFx);
+                };
+
+                // Tàn lửa đỏ quay quanh Avatar GIF
+                if (avatarFxCanvas && avatarBtn) {
+                    const aCtx = avatarFxCanvas.getContext('2d');
+                    let aw = 156;
+                    let ah = 156;
+                    const embers = Array.from({ length: 12 }, function (_, idx) {
+                        return {
+                            angle: (idx / 12) * Math.PI * 2,
+                            radiusOffset: (idx % 3) * 4,
+                            speed: idx % 2 === 0 ? 0.018 : -0.014,
+                            size: 1.5 + (idx % 2) * 0.9
+                        };
+                    });
+
+                    const syncAvatarCanvas = function () {
+                        try {
+                            const r = avatarBtn.getBoundingClientRect();
+                            if (!r.width || !r.height) return;
+                            const pad = 28;
+                            aw = Math.round(r.width + pad);
+                            ah = Math.round(r.height + pad);
+                            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                            avatarFxCanvas.style.position = 'absolute';
+                            avatarFxCanvas.style.width = aw + 'px';
+                            avatarFxCanvas.style.height = ah + 'px';
+                            avatarFxCanvas.style.left = (avatarBtn.offsetLeft - pad / 2) + 'px';
+                            avatarFxCanvas.style.top = (avatarBtn.offsetTop - pad / 2) + 'px';
+                            avatarFxCanvas.width = Math.max(1, Math.round(aw * dpr));
+                            avatarFxCanvas.height = Math.max(1, Math.round(ah * dpr));
+                            aCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                        } catch (syncErr) {
+                            console.warn('Avatar canvas sync error:', syncErr);
+                        }
+                    };
+
+                    window.addEventListener('resize', syncAvatarCanvas);
+                    setTimeout(syncAvatarCanvas, 60);
+
+                    const renderAvatarEmbers = function () {
+                        try {
+                            aCtx.clearRect(0, 0, aw, ah);
+                            const acx = aw * 0.5;
+                            const acy = ah * 0.5;
+                            const baseR = Math.min(aw, ah) * 0.44;
+                            const boosted = avatarBtn.classList.contains('avatar-pulse');
+
+                            for (let i = 0; i < embers.length; i++) {
+                                const e = embers[i];
+                                e.angle += boosted ? e.speed * 2.2 : e.speed;
+                                const rad = baseR + e.radiusOffset + (boosted ? 4 : 0);
+                                const ex = acx + Math.cos(e.angle) * rad;
+                                const ey = acy + Math.sin(e.angle) * rad;
+
+                                aCtx.save();
+                                aCtx.globalAlpha = boosted ? 0.95 : 0.72;
+                                aCtx.fillStyle = '#ff3b4e';
+                                aCtx.beginPath();
+                                aCtx.arc(ex, ey, boosted ? e.size * 1.25 : e.size, 0, Math.PI * 2);
+                                aCtx.fill();
+                                aCtx.restore();
+                            }
+                        } catch (aErr) {
+                            console.warn('Avatar FX error:', aErr);
+                        }
+                        requestAnimationFrame(renderAvatarEmbers);
+                    };
+
+                    renderAvatarEmbers();
+                }
+
+                const handleAvatarTrigger = function () {
+                    activateEffectByIndex(currentIdx + 1);
+                    if (avatarBtn) {
+                        avatarBtn.classList.add('avatar-pulse');
+                        setTimeout(function () {
+                            avatarBtn.classList.remove('avatar-pulse');
+                        }, 520);
+                    }
+                };
+
+                if (avatarBtn) {
+                    avatarBtn.addEventListener('click', handleAvatarTrigger);
+                    avatarBtn.addEventListener('keydown', function (e) {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            handleAvatarTrigger();
+                        }
+                    });
+                }
+
+                activateEffectByIndex(0);
+                setInterval(function () {
+                    activateEffectByIndex(currentIdx + 1);
+                }, CYCLE_MS);
+
+                renderFx();
+            } catch (err) {
+                console.warn('Profile FX init error:', err);
+            }
+        })();
+    </script>
+</body>
+</html>
